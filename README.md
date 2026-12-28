@@ -35,7 +35,7 @@ CI then moves the floating `vMAJOR` and `vMAJOR.MINOR` tags (see
 | `arch-package.yml` | `makepkg` + namcap; PR builds snapshot this repo unless `skip-head-snapshot` | `pkgbuild-dir`, `publish`, `skip-head-snapshot` |
 | `rpm-check.yml` | SRPM from HEAD → `rpmbuild --rebuild` (runs `%check`) → gating rpmlint in a `fedora` container | `spec-name` |
 | `release.yml` | On tag: Arch + RPM gates → GitHub Release → COPR submit → arch-repo dispatch. COPR and `ARCH_REPO_TOKEN` are required when `rpm: true`. Missing secrets fail the release. COPR projects are created from CI if absent. | `pkgbuild-dir`, `spec-name`, `rpm`, `copr-project`, `copr-enable-net`; secrets `COPR_CONFIG` (required for rpm repos; token expires ~180d), `COPR_WEBHOOK_URL` (fallback), `ARCH_REPO_TOKEN` (required) |
-| `security.yml` | cargo-deny (advisories/licenses/bans/sources) | — |
+| `security.yml` | cargo-deny (advisories/licenses/bans/sources) over every crate of the workspace, also when the root manifest is itself a package. Crates outside `[workspace] members` are not checked. | none |
 | `tag-release.yml` | On push to main: next version from Conventional Commits since the last tag (breaking = major, `feat` = minor, `fix`/`perf`/`revert` = patch; one level lower before 1.0.0), tags the commit, starts the caller's release workflow on the tag. Other commit types release nothing. | `release-workflow`; caller grants `contents: write`, `actions: write` |
 | `crates-publish.yml` | `cargo publish --locked` on a `v*` tag | secret `CARGO_REGISTRY_TOKEN` (required; org Actions secret) |
 
